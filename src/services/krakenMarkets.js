@@ -62,8 +62,9 @@ export async function loadKrakenMarketCatalogs() {
     console.warn('Kraken spot catalog unavailable; using built-in markets.', spotResult.reason);
   }
 
-  if (futuresResult.status === 'fulfilled') {
-    for (const instrument of futuresResult.value.data.instruments || []) {
+  const instruments = futuresResult.status === 'fulfilled' ? futuresResult.value.data?.instruments : null;
+  if (Array.isArray(instruments) && instruments.length) {
+    for (const instrument of instruments) {
       if (!instrument.tradeable || !instrument.symbol.startsWith('PF_')) continue;
       const market = {
         displaySymbol: displaySymbol(instrument.pair),
@@ -73,9 +74,13 @@ export async function loadKrakenMarketCatalogs() {
     }
   } else {
     console.warn('Kraken futures catalog unavailable; using built-in markets.', futuresResult.reason);
+    return {
+      ...catalogs,
+      futuresFallbackSymbols: [...new Set([...catalogs.futures.values()].map(market => market.displaySymbol))]
+    };
   }
 
-  return catalogs;
+  return { ...catalogs, futuresFallbackSymbols: [] };
 }
 
 export function resolveKrakenMarket(value, catalog) {

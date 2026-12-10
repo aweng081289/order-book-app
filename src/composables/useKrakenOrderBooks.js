@@ -31,6 +31,7 @@ export function useKrakenOrderBooks(depth) {
   const futuresBooks = reactive(FUTURES_MARKETS.map(([symbol, providerSymbol]) =>
     createMarketBook({ symbol, providerSymbol })));
   const catalogs = { spot: new Map(), futures: new Map() };
+  const futuresFallbackSymbols = ref([]);
   const spotConnectionStatus = ref('idle');
   const futuresConnectionStatus = ref('idle');
   const krakenBookDepth = depth <= 10 ? 10 : 25;
@@ -223,7 +224,8 @@ export function useKrakenOrderBooks(depth) {
     if (!symbol || book.symbol === symbol) return;
     const market = resolveKrakenMarket(symbol, catalogs[type]);
     if (!market) {
-      showTemporaryError(book, 'Market unavailable');
+      const limitedCatalog = type === 'futures' && futuresFallbackSymbols.value.length;
+      showTemporaryError(book, limitedCatalog ? 'Choose a listed futures symbol' : 'Market unavailable');
       return;
     }
     Object.assign(book, createMarketBook({
@@ -244,6 +246,7 @@ export function useKrakenOrderBooks(depth) {
     const loadedCatalogs = await loadKrakenMarketCatalogs();
     catalogs.spot = loadedCatalogs.spot;
     catalogs.futures = loadedCatalogs.futures;
+    futuresFallbackSymbols.value = loadedCatalogs.futuresFallbackSymbols;
     connectSpot();
     connectFutures();
   }
@@ -279,6 +282,7 @@ export function useKrakenOrderBooks(depth) {
   return {
     spotBooks,
     futuresBooks,
+    futuresFallbackSymbols,
     spotConnectionStatus,
     futuresConnectionStatus,
     spotRegion: null,

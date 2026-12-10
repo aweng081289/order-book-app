@@ -37,13 +37,18 @@ async function loadCatalog(url, fallbackSymbols, marketFilter, label) {
   const catalog = createFallbackCatalog(fallbackSymbols);
   try {
     const response = await axios.get(url, { timeout: 8000 });
-    for (const market of response.data.symbols || []) {
+    const symbols = response.data?.symbols;
+    if (!Array.isArray(symbols) || !symbols.length) {
+      return { catalog, fallback: true };
+    }
+    for (const market of symbols) {
       if (marketFilter(market)) addMarket(catalog, market.symbol);
     }
+    return { catalog, fallback: false };
   } catch (error) {
     console.warn(`Binance ${label} catalog unavailable; using built-in markets.`, error);
+    return { catalog, fallback: true };
   }
-  return catalog;
 }
 
 export async function detectBinanceSpotRegion() {
@@ -84,7 +89,11 @@ export async function loadBinanceMarketCatalogs(spotRegion = 'global') {
       'futures'
     )
   ]);
-  return { spot, futures };
+  return {
+    spot: spot.catalog,
+    futures: futures.catalog,
+    futuresFallbackSymbols: futures.fallback ? [...DEFAULT_FUTURES_SYMBOLS] : []
+  };
 }
 
 export function resolveBinanceMarket(value, catalog) {

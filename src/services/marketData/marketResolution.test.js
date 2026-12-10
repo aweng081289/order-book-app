@@ -1,10 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import axios from 'axios';
+import { describe, expect, it, vi } from 'vitest';
 import {
   getBinanceDefaultSpotSymbols,
   getBinanceSpotWebSocket,
+  loadBinanceMarketCatalogs,
   resolveBinanceMarket
 } from '../binanceMarkets';
-import { resolveKrakenMarket } from '../krakenMarkets';
+import { loadKrakenMarketCatalogs, resolveKrakenMarket } from '../krakenMarkets';
 
 describe('Binance market resolution', () => {
   it('uses region-aware default spot markets', () => {
@@ -40,5 +42,25 @@ describe('Kraken market resolution', () => {
     expect(resolveKrakenMarket('ETHBTC', catalog)).toBe(market);
     expect(resolveKrakenMarket('eth/btc', catalog)).toBe(market);
     expect(resolveKrakenMarket('ETHUSD', catalog)).toBeNull();
+  });
+});
+
+describe('Futures catalog fallback', () => {
+  it.each([
+    [loadBinanceMarketCatalogs, resolveBinanceMarket, ['BTCUSDT', 'ETHUSDT', 'XRPUSDT', 'SOLUSDT']],
+    [loadKrakenMarketCatalogs, resolveKrakenMarket, ['BTCUSD', 'ETHUSD', 'XRPUSD', 'SOLUSD']]
+  ])('lists the editable defaults when the futures catalog request fails', async (load, resolve, symbols) => {
+    vi.spyOn(axios, 'get')
+      .mockResolvedValueOnce({ data: {} })
+      .mockRejectedValueOnce(new Error('Futures catalog blocked'));
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const catalogs = await load();
+
+    expect(catalogs.futuresFallbackSymbols).toEqual(symbols);
+    for (const symbol of symbols) {
+      expect(resolve(symbol, catalogs.futures)?.displaySymbol).toBe(symbol);
+    }
+    expect(resolve('DOGEUSD', catalogs.futures)).toBeNull();
   });
 });

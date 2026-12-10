@@ -72,6 +72,9 @@
         {{ connectionLabel(futuresConnectionStatus) }}
       </span>
     </div>
+    <p v-if="futuresFallbackSymbols?.length" class="mb-4 text-sm text-amber-200" role="status">
+      The full futures market list is unavailable. You can enter {{ futuresFallbackSymbols.join(', ') }}.
+    </p>
     <div class="grid h-full w-full grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-4">
       <OrderBookPanel
         v-for="(book, index) in futuresBooks"
@@ -125,6 +128,7 @@ const useOrderBooks = providerAdapters[props.provider];
 const {
   spotBooks,
   futuresBooks,
+  futuresFallbackSymbols,
   spotConnectionStatus,
   futuresConnectionStatus,
   spotRegion,

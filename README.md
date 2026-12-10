@@ -2,7 +2,7 @@
 
 A real-time cryptocurrency market-monitoring dashboard for viewing multiple spot and futures order books in one place.
 
-**Live application:** [order-book-app-gnu1.vercel.app](https://order-book-app-gnu1.vercel.app/)
+**Live application:** [order-book-app-gnu1.vercel.app](https://order-book-app-gnu1.vercel.app/). Select **Enter Dashboard** to view the live books.
 
 ## Why this project exists
 
@@ -10,7 +10,7 @@ This dashboard was created to solve a specific operational gap I encountered in 
 
 The original personal tool consolidated those markets into a single screen. This repository restores and modernizes that project with clearer architecture, multiple market-data providers, regional routing, connection recovery, and portfolio-focused documentation.
 
-The application uses public market data only. It does not connect to an exchange account, place trades, manage orders, or require API credentials.
+The order books use public exchange feeds and require no exchange account or API key. The app cannot place or manage orders. Optional news and AI briefs use server-side API keys.
 
 ## Features
 
@@ -93,7 +93,7 @@ Provider-specific payloads do not flow directly into the display components. Eac
 
 1. The visitor chooses Binance or Kraken. Binance is the default unless a previous choice exists in browser storage.
 2. The selected provider adapter loads its current spot and futures market catalogs through public REST endpoints.
-3. If a catalog is temporarily unavailable, the adapter uses a small built-in catalog for the dashboard defaults.
+3. If a catalog is temporarily unavailable, the adapter uses a small built-in catalog for the dashboard defaults. The futures section lists the supported symbols when it is using the built-in catalog.
 4. One spot WebSocket and one futures WebSocket are opened for that visitor.
 5. The adapter translates exchange-specific messages into the normalized market-book model.
 6. Vue reacts to the normalized data and updates the panels, midpoint, spread, price direction, and update age.
@@ -134,16 +134,16 @@ Regional routing improves compatibility but cannot guarantee that every provider
 
 ### Requirements
 
-- Node.js compatible with Vite 7
+- Node.js 22.22.2 or a newer 22.x release, as used by CI
 - npm
 - An internet connection for public REST and WebSocket market data
 
 ### Setup
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/aweng081289/order-book-app.git
 cd order-book-app
-npm install
+npm ci
 npm run dev
 ```
 
@@ -211,9 +211,7 @@ The application is designed for Vercel:
 4. Use `dist` as the output directory.
 5. Add `MARKETAUX_API_KEY`, `GEMINI_API_KEY`, and `GEMINI_MODEL=gemini-3.8-flash` as Vercel environment variables if the optional news and AI brief should be enabled.
 
-After deployment, verify that `/api/region` returns the expected country code and that the interface labels the selected Binance spot venue correctly.
-
-The current production deployment is available at [order-book-app-gnu1.vercel.app](https://order-book-app-gnu1.vercel.app/). The application shell and Marketaux news endpoint returned HTTP 200 after the September 24, 2026 deployment. The Gemini endpoint also reached the configured provider and returned the expected structured `503 UNAVAILABLE` response while the free-tier model was overloaded, confirming that the production error state is active.
+After deployment, open the demo signed out and check that spot and futures bids and asks populate on both providers. Verify that `/api/region` returns the expected country code and that the interface labels the selected Binance spot venue correctly.
 
 ## Reliability behavior
 

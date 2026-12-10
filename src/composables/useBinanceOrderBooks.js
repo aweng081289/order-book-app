@@ -27,6 +27,7 @@ export function useBinanceOrderBooks(depth) {
   const spotBooks = createBooks(SPOT_MARKETS);
   const futuresBooks = createBooks(FUTURES_MARKETS);
   const catalogs = { spot: new Map(), futures: new Map() };
+  const futuresFallbackSymbols = ref([]);
   const spotConnectionStatus = ref('idle');
   const futuresConnectionStatus = ref('idle');
   const spotRegion = ref('detecting');
@@ -156,7 +157,8 @@ export function useBinanceOrderBooks(depth) {
     if (!symbol || book.symbol === symbol.toUpperCase()) return;
     const market = resolveBinanceMarket(symbol, catalogs[type]);
     if (!market) {
-      showTemporaryError(book, 'Market unavailable');
+      const limitedCatalog = type === 'futures' && futuresFallbackSymbols.value.length;
+      showTemporaryError(book, limitedCatalog ? 'Choose a listed futures symbol' : 'Market unavailable');
       return;
     }
 
@@ -188,6 +190,7 @@ export function useBinanceOrderBooks(depth) {
     const loadedCatalogs = await loadBinanceMarketCatalogs(spotRegion.value);
     catalogs.spot = loadedCatalogs.spot;
     catalogs.futures = loadedCatalogs.futures;
+    futuresFallbackSymbols.value = loadedCatalogs.futuresFallbackSymbols;
     connect('spot');
     connect('futures');
   }
@@ -228,6 +231,7 @@ export function useBinanceOrderBooks(depth) {
   return {
     spotBooks,
     futuresBooks,
+    futuresFallbackSymbols,
     spotConnectionStatus,
     futuresConnectionStatus,
     spotRegion,
