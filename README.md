@@ -236,6 +236,10 @@ After deployment, open the demo signed out and check that spot and futures bids 
 - Expand automated coverage to WebSocket connection state transitions and recovery behavior.
 - Complete responsive, keyboard, and screen-reader testing.
 
+## AI assistance
+
+I used AI-assisted coding tools while building and refining this app. The project started with a workflow I dealt with firsthand: watching 30–50 open orders across separate Binance windows.
+
 ## Restoration history
 
 This repository is an incremental restoration rather than a ground-up rewrite. The detailed record is maintained in [CHANGELOG.md](CHANGELOG.md), with the newest work listed first.
